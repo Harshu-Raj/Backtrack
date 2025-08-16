@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All-in-One Solver Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lora:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* General Styling */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --bg-color: #f4f7f9;
+            --card-bg: #ffffff;
+            --text-color: #212529;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --border-color: #dee2e6;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        /* Main Application Container */
+        .app-container {
+            width: 100%;
+            max-width: 700px;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 8px 25px var(--shadow-color);
+            padding: 1.5rem 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Lora', serif;
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-link {
+            padding: 0.75rem 1.25rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--secondary-color);
+            border-bottom: 3px solid transparent;
+            transition: color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .tab-link:hover {
+            color: var(--primary-color);
+        }
+
+        .tab-link.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* General Controls Styling */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .input-field {
+            width: 70px;
+            padding: 0.5rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn-primary { background-color: var(--primary-color); }
+        .btn-primary:hover { background-color: #0056b3; }
+        .btn-secondary { background-color: var(--secondary-color); }
+        .btn-secondary:hover { background-color: #5a6268; }
+
+        /* Message Area Styling */
+        .message-area {
+            min-height: 24px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+
+        /* --- N-Queens Specific Styles --- */
+        #nqueens-board {
+            display: grid;
+            border: 4px solid #b58863;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin: 0 auto;
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1 / 1;
+        }
+        .nqueens-square {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            color: #312e2b;
+            font-family: 'Lora', serif;
+        }
+        .solution-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            min-height: 40px;
+        }
+
+        /* --- Sudoku Specific Styles --- */
+        #sudoku-board {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            border: 3px solid #333;
+            border-radius: 5px;
+            margin: 0 auto 1.5rem;
+            width: 100%;
+            max-width: 450px;
+            aspect-ratio: 1 / 1;
+        }
+        .sudoku-cell {
+            width: 100%; height: 100%;
+            border: 1px solid #ccc; text-align: center;
+            font-size: 1.5rem; font-weight: 600;
+            color: var(--primary-color);
+        }
+        .sudoku-cell:nth-child(3n) { border-right: 2px solid #333; }
+        .sudoku-cell:nth-child(9n) { border-right: none; }
+        .sudoku-cell:nth-child(n+19):nth-child(-n+27),
+        .sudoku-cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid #333; }
+        .sudoku-cell.fixed { background-color: #e9ecef; color: #212529; }
+
+        /* --- Rat Maze Specific Styles --- */
+        #maze-board {
+            display: grid;
+            border: 2px solid #343a40;
+            margin: 0 auto 1.5rem;
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 1 / 1;
+        }
+        .maze-cell {
+            border: 1px solid var(--border-color);
+            background-color: #fff;
+            cursor: pointer;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 1.5rem;
+        }
+        .maze-cell.wall { background-color: #343a40; }
+        .maze-cell.start { background-color: #90ee90; cursor: not-allowed; }
+        .maze-cell.end { background-color: #ffcc00; cursor: not-allowed; }
+        .maze-cell.solution { background-color: #28a745; }
+        .maze-cell.visited { background-color: #fffacd; }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <h1>All-in-One Solver Hub</h1>
+        
+        <div class="tabs">
+            <button class="tab-link active" onclick="openTab(event, 'nqueens')">N-Queens</button>
+            <button class="tab-link" onclick="openTab(event, 'sudoku')">Sudoku</button>
+            <button class="tab-link" onclick="openTab(event, 'maze')">Rat in a Maze</button>
+        </div>
+
+        <!-- N-Queens Solver Tab -->
+        <div id="nqueens" class="tab-content active">
+            <div class="controls">
+                <div class="input-group">
+                    <label for="nqueens-input">Queens (N):</label>
+                    <input type="number" id="nqueens-input" class="input-field" value="4" min="1" max="12">
+                </div>
+                <button id="nqueens-solve-btn" class="btn btn-primary">Solve</button>
+            </div>
+            <div class="solution-nav">
+                <button id="nqueens-prev-btn" class="btn btn-secondary" style="display: none;">&lt; Prev</button>
+                <span id="nqueens-solution-info" class="message-area"></span>
+                <button id="nqueens-next-btn" class="btn btn-secondary" style="display: none;">Next &gt;</button>
+            </div>
+            <div id="nqueens-board"></div>
+        </div>
+
+        <!-- Sudoku Solver Tab -->
+        <div id="sudoku" class="tab-content">
+            <div id="sudoku-board"></div>
+            <div class="controls">
+                <button id="sudoku-solve-btn" class="btn btn-primary">Solve</button>
+                <button id="sudoku-clear-btn" class="btn btn-secondary">Clear</button>
+            </div>
+            <div id="sudoku-message-area" class="message-area"></div>
+        </div>
+
+        <!-- Rat in a Maze Solver Tab -->
+        <div id="maze" class="tab-content">
+            <div class="controls">
+                <div class="input-group">
+                    <label for="maze-size-input">Maze Size:</label>
+                    <input type="number" id="maze-size-input" class="input-field" value="10" min="5" max="25">
+                </div>
+                <button id="maze-solve-btn" class="btn btn-primary">Solve Maze</button>
+                <button id="maze-clear-btn" class="btn btn-secondary">Clear Walls</button>
+            </div>
+            <div id="maze-board"></div>
+            <div id="maze-message-area" class="message-area"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- Tab Switching Logic ---
+        function openTab(evt, tabName) {
+            const tabcontent = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            const tablinks = document.getElementsByClassName("tab-link");
+            for (let i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+
+        // --- N-Queens Solver ---
+        (function() {
+            const nInput = document.getElementById('nqueens-input');
+            const solveBtn = document.getElementById('nqueens-solve-btn');
+            const boardElement = document.getElementById('nqueens-board');
+            const solutionInfo = document.getElementById('nqueens-solution-info');
+            const prevBtn = document.getElementById('nqueens-prev-btn');
+            const nextBtn = document.getElementById('nqueens-next-btn');
+            let solutions = [], currentSolutionIndex = 0, n = 4;
+
+            function createBoard(size) {
+                boardElement.innerHTML = '';
+                boardElement.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+                for (let i = 0; i < size * size; i++) {
+                    const square = document.createElement('div');
+                    square.classList.add('nqueens-square');
+                    square.style.backgroundColor = (Math.floor(i / size) + i % size) % 2 === 0 ? '#f0d9b5' : '#b58863';
+                    boardElement.appendChild(square);
+                }
+                boardElement.style.fontSize = `${Math.max(1, 4 - n * 0.2)}rem`;
+            }
+
+            function displaySolution(solution) {
+                const squares = boardElement.children;
+                for (let i = 0; i < squares.length; i++) squares[i].textContent = '';
+                solution.forEach((col, row) => {
+                    if (squares[row * n + col]) squares[row * n + col].textContent = '♕';
+                });
+            }
+
+            function updateSolutionUI() {
+                if (solutions.length > 0) {
+                    solutionInfo.textContent = `Solution ${currentSolutionIndex + 1} of ${solutions.length}`;
+                    displaySolution(solutions[currentSolutionIndex]);
+                    prevBtn.style.display = 'inline-block';
+                    nextBtn.style.display = 'inline-block';
+                    prevBtn.disabled = currentSolutionIndex === 0;
+                    nextBtn.disabled = currentSolutionIndex === solutions.length - 1;
+                } else {
+                    solutionInfo.textContent = `No solutions found for N = ${n}.`;
+                    prevBtn.style.display = 'none';
+                    nextBtn.style.display = 'none';
+                }
+            }
+
+            function isSafe(board, row, col) {
+                for (let i = 0; i < row; i++) {
+                    if (board[i] === col || board[i] - i === col - row || board[i] + i === col + row) return false;
+                }
+                return true;
+            }
+
+            function solve(board, row) {
+                if (row === n) {
+                    solutions.push([...board]);
+                    return;
+                }
+                for (let col = 0; col < n; col++) {
+                    if (isSafe(board, row, col)) {
+                        board[row] = col;
+                        solve(board, row + 1);
+                    }
+                }
+            }
+
+            solveBtn.addEventListener('click', () => {
+                n = parseInt(nInput.value, 10);
+                if (isNaN(n) || n < 1) return;
+                solutions = []; currentSolutionIndex = 0;
+                createBoard(n);
+                solutionInfo.textContent = `Solving for N = ${n}...`;
+                setTimeout(() => {
+                    solve(new Array(n), 0);
+                    updateSolutionUI();
+                }, 50);
+            });
+            prevBtn.addEventListener('click', () => { if (currentSolutionIndex > 0) { currentSolutionIndex--; updateSolutionUI(); } });
+            nextBtn.addEventListener('click', () => { if (currentSolutionIndex < solutions.length - 1) { currentSolutionIndex++; updateSolutionUI(); } });
+            createBoard(parseInt(nInput.value, 10));
+        })();
+
+        // --- Sudoku Solver ---
+        (function() {
+            const boardElement = document.getElementById('sudoku-board');
+            const solveBtn = document.getElementById('sudoku-solve-btn');
+            const clearBtn = document.getElementById('sudoku-clear-btn');
+            const messageArea = document.getElementById('sudoku-message-area');
+            const GRID_SIZE = 9;
+
+            function createBoard() {
+                boardElement.innerHTML = '';
+                for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
+                    const cell = document.createElement('input');
+                    cell.type = 'number';
+                    cell.classList.add('sudoku-cell');
+                    cell.addEventListener('input', (e) => {
+                        if (!/^[1-9]$/.test(e.target.value)) e.target.value = '';
+                    });
+                    boardElement.appendChild(cell);
+                }
+            }
+
+            function getBoardState() {
+                const board = [];
+                const cells = boardElement.querySelectorAll('.sudoku-cell');
+                for (let i = 0; i < GRID_SIZE; i++) {
+                    const row = [];
+                    for (let j = 0; j < GRID_SIZE; j++) {
+                        row.push(cells[i * GRID_SIZE + j].value ? parseInt(cells[i * GRID_SIZE + j].value, 10) : 0);
+                    }
+                    board.push(row);
+                }
+                return board;
+            }
+
+            function setBoardState(board) {
+                const cells = boardElement.querySelectorAll('.sudoku-cell');
+                for (let i = 0; i < GRID_SIZE; i++) {
+                    for (let j = 0; j < GRID_SIZE; j++) {
+                        cells[i * GRID_SIZE + j].value = board[i][j] !== 0 ? board[i][j] : '';
+                    }
+                }
+            }
+
+            function clearBoard() {
+                boardElement.querySelectorAll('.sudoku-cell').forEach(cell => {
+                    cell.value = '';
+                    cell.classList.remove('fixed');
+                    cell.disabled = false;
+                });
+                messageArea.textContent = '';
+            }
+
+            function isPlacementValid(board, number, row, col) {
+                for (let i = 0; i < GRID_SIZE; i++) if (board[row][i] === number || board[i][col] === number) return false;
+                const boxStartRow = row - row % 3, boxStartCol = col - col % 3;
+                for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (board[boxStartRow + i][boxStartCol + j] === number) return false;
+                return true;
+            }
+
+            function solve(board) {
+                for (let row = 0; row < GRID_SIZE; row++) {
+                    for (let col = 0; col < GRID_SIZE; col++) {
+                        if (board[row][col] === 0) {
+                            for (let num = 1; num <= GRID_SIZE; num++) {
+                                if (isPlacementValid(board, num, row, col)) {
+                                    board[row][col] = num;
+                                    if (solve(board)) return true;
+                                    board[row][col] = 0;
+                                }
+                            }
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            }
+
+            solveBtn.addEventListener('click', () => {
+                const board = getBoardState();
+                boardElement.querySelectorAll('.sudoku-cell').forEach((cell, i) => {
+                    if (cell.value) {
+                        cell.classList.add('fixed');
+                        cell.disabled = true;
+                    }
+                });
+                if (solve(board)) {
+                    setBoardState(board);
+                    messageArea.textContent = 'Solved successfully!';
+                    messageArea.className = 'message-area success';
+                } else {
+                    messageArea.textContent = 'This puzzle is unsolvable.';
+                    messageArea.className = 'message-area error';
+                    boardElement.querySelectorAll('.sudoku-cell.fixed').forEach(c => c.disabled = false);
+                }
+            });
+            clearBtn.addEventListener('click', clearBoard);
+            createBoard();
+        })();
+
+        // --- Rat in a Maze Solver ---
+        (function() {
+            const boardElement = document.getElementById('maze-board');
+            const solveBtn = document.getElementById('maze-solve-btn');
+            const clearBtn = document.getElementById('maze-clear-btn');
+            const sizeInput = document.getElementById('maze-size-input');
+            const messageArea = document.getElementById('maze-message-area');
+            let MAZE_SIZE = 10;
+
+            function createMaze() {
+                MAZE_SIZE = parseInt(sizeInput.value, 10);
+                boardElement.innerHTML = '';
+                boardElement.style.gridTemplateColumns = `repeat(${MAZE_SIZE}, 1fr)`;
+                messageArea.textContent = '';
+                for (let i = 0; i < MAZE_SIZE; i++) {
+                    for (let j = 0; j < MAZE_SIZE; j++) {
+                        const cell = document.createElement('div');
+                        cell.classList.add('maze-cell');
+                        cell.dataset.row = i; cell.dataset.col = j;
+                        if (i === 0 && j === 0) {
+                            cell.classList.add('start'); cell.textContent = '🐀';
+                        } else if (i === MAZE_SIZE - 1 && j === MAZE_SIZE - 1) {
+                            cell.classList.add('end'); cell.textContent = '�';
+                        } else {
+                            cell.addEventListener('click', () => cell.classList.toggle('wall'));
+                        }
+                        boardElement.appendChild(cell);
+                    }
+                }
+            }
+
+            function getMazeState() {
+                const maze = [];
+                for (let i = 0; i < MAZE_SIZE; i++) {
+                    const row = [];
+                    for (let j = 0; j < MAZE_SIZE; j++) {
+                        row.push(document.querySelector(`.maze-cell[data-row='${i}'][data-col='${j}']`).classList.contains('wall') ? 0 : 1);
+                    }
+                    maze.push(row);
+                }
+                return maze;
+            }
+            
+            function resetVisualization() {
+                boardElement.querySelectorAll('.maze-cell').forEach(cell => {
+                    if (!cell.classList.contains('start') && !cell.classList.contains('end') && !cell.classList.contains('wall')) {
+                         cell.classList.remove('solution', 'visited');
+                    }
+                });
+            }
+
+            function isSafe(maze, sol, x, y) {
+                return x >= 0 && x < MAZE_SIZE && y >= 0 && y < MAZE_SIZE && maze[x][y] === 1 && sol[x][y] === 0;
+            }
+
+            async function solveMazeUtil(maze, sol, x, y) {
+                if (x === MAZE_SIZE - 1 && y === MAZE_SIZE - 1 && maze[x][y] === 1) {
+                    sol[x][y] = 1;
+                    return true;
+                }
+                if (isSafe(maze, sol, x, y)) {
+                    sol[x][y] = 1;
+                    const cell = document.querySelector(`.maze-cell[data-row='${x}'][data-col='${y}']`);
+                    if (!cell.classList.contains('start')) {
+                        cell.classList.add('visited');
+                        await new Promise(r => setTimeout(r, 25));
+                    }
+                    if (await solveMazeUtil(maze, sol, x, y + 1)) return true;
+                    if (await solveMazeUtil(maze, sol, x + 1, y)) return true;
+                    if (await solveMazeUtil(maze, sol, x, y - 1)) return true;
+                    if (await solveMazeUtil(maze, sol, x - 1, y)) return true;
+                    sol[x][y] = 0;
+                    if (!cell.classList.contains('start')) cell.classList.remove('visited');
+                    return false;
+                }
+                return false;
+            }
+
+            solveBtn.addEventListener('click', async () => {
+                resetVisualization();
+                const maze = getMazeState();
+                const sol = Array.from({ length: MAZE_SIZE }, () => Array(MAZE_SIZE).fill(0));
+                messageArea.textContent = 'Solving...'; messageArea.className = 'message-area';
+                if (await solveMazeUtil(maze, sol, 0, 0)) {
+                    messageArea.textContent = 'Path Found!'; messageArea.className = 'message-area success';
+                    for (let i = 0; i < MAZE_SIZE; i++) for (let j = 0; j < MAZE_SIZE; j++) if (sol[i][j] === 1) {
+                        const cell = document.querySelector(`.maze-cell[data-row='${i}'][data-col='${j}']`);
+                        cell.classList.remove('visited'); cell.classList.add('solution');
+                    }
+                } else {
+                    messageArea.textContent = 'No path exists!'; messageArea.className = 'message-area error';
+                }
+            });
+            clearBtn.addEventListener('click', () => {
+                boardElement.querySelectorAll('.maze-cell').forEach(cell => {
+                    if (!cell.classList.contains('start') && !cell.classList.contains('end')) {
+                        cell.classList.remove('wall', 'solution', 'visited');
+                    }
+                });
+                messageArea.textContent = '';
+            });
+            sizeInput.addEventListener('change', createMaze);
+            createMaze();
+        })();
+    </script>
+</body>
+</html>
+�
